@@ -1,0 +1,24 @@
+import { API_BASE_URL } from "../constants/constants";
+
+export const fetchProducts = async () => {
+  const res = await fetch(API_BASE_URL + "/products");
+  if (!res.ok) {
+    throw new Error("Failed to fetch products");
+  }
+
+  return res.json();
+};
+
+export const addProductApi = async (formData) => {
+  const res = await fetch(API_BASE_URL + '/products', {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!res.ok) {
+    const errorText = await res.text().catch(() => '');
+    throw new Error(errorText || 'Failed to add product');
+  }
+
+  return res.json();
+};

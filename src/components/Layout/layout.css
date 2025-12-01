@@ -1,0 +1,10 @@
+.cm-layout{
+    height: 20%;
+    width: 100%;
+    background-color: rgb(33, 189, 241);
+    position: absolute;
+}
+
+h2{
+    margin: 0
+}
