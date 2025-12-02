@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 import {
     Card,
     CardHeader,
@@ -12,140 +12,178 @@ import {
     Button,
     Typography,
     FormHelperText,
-} from '@mui/material';
-import { useMutation } from '@tanstack/react-query';
-import { MAX_FILE_SIZE } from '../../constants/constants';
-import { addProductApi } from '../../api';
-import { useNavigate } from 'react-router-dom';
+} from "@mui/material";
+import { useMutation } from "@tanstack/react-query";
+import { MAX_FILE_SIZE } from "../../constants/constants";
+import { addProductApi } from "../../api";
+import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+// Default values for the form
+const defaultValues = {
+    productName: "",
+    description: "",
+    amount: "",
+    stockAvailable: "",
+};
+
+// Zod schema for validation
+const schema = z.object({
+    productName: z
+        .string()
+        .min(3, "Product name must be at least 3 characters")
+        .max(100, "Product name is too long"),
+    description: z
+        .string()
+        .min(10, "Description must be at least 10 characters")
+        .max(500, "Description is too long"),
+    amount: z.coerce
+        .number()
+        .min(1, "Amount must be at least 1"),
+    stockAvailable: z.coerce
+        .number()
+        .int("Stock must be an integer")
+        .min(0, "Stock cannot be negative"),
+});
 
 const AddNewProduct = () => {
     const navigate = useNavigate();
-    const [formValues, setFormValues] = useState({
-        productName: '',
-        description: '',
-        amount: '',
-    });
 
     const [file, setFile] = useState(null);
-    const [fileError, setFileError] = useState('');
+    const [fileError, setFileError] = useState("");
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        reset,
+    } = useForm({
+        resolver: zodResolver(schema),
+        defaultValues,
+    });
 
     // React Query mutation
     const addProductMutation = useMutation({
         mutationFn: addProductApi,
         onSuccess: () => {
-            // Reset form on success
-            setFormValues({
-                productName: '',
-                description: '',
-                amount: '',
-            });
+            reset();
             setFile(null);
-            setFileError('');
-            alert('Product added successfully');
+            setFileError("");
+            alert("Product added successfully");
         },
         onError: (error) => {
             console.error(error);
-            alert(error.message || 'Failed to add product');
+            alert(error?.message || "Failed to add product");
         },
     });
-
-    const handleChange = (event) => {
-        const { name, value } = event.target;
-        setFormValues((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
-    };
 
     const handleFileChange = (event) => {
         const selected = event.target.files?.[0];
 
         if (!selected) {
             setFile(null);
-            setFileError('');
+            setFileError("");
             return;
         }
 
         if (selected.size > MAX_FILE_SIZE) {
             setFile(null);
-            setFileError('File size must be less than 2 MB');
+            setFileError("File size must be less than 2 MB");
         } else {
             setFile(selected);
-            setFileError('');
+            setFileError("");
         }
     };
 
-    const handleSubmit = (event) => {
-        event.preventDefault();
-
+    const onSubmit = (data) => {
         if (!file) {
-            setFileError('Please upload a file (max 2 MB)');
+            setFileError("Please upload a file (max 2 MB)");
             return;
         }
 
         const formData = new FormData();
-        const product = {
-            'name': formValues.productName,
-            'description': formValues.description,
-            'price': formValues.amount
-        }
-        formData.append('product', new Blob([JSON.stringify(product)], { type: 'application/json' }));
 
-        formData.append('image', file);
+        const product = {
+            name: data.productName,
+            description: data.description,
+            price: data.amount,
+            stockAvailable: data.stockAvailable,
+        };
+
+        formData.append(
+            "product",
+            new Blob([JSON.stringify(product)], { type: "application/json" })
+        );
+        formData.append("image", file);
 
         addProductMutation.mutate(formData);
     };
 
     return (
-        <Card sx={{ maxWidth: 800, mx: 'auto' }}>
+        <Card sx={{ maxWidth: 800, mx: "auto" }}>
             <CardHeader title="Add New Product Details" />
             <CardContent>
                 <Box
                     component="form"
-                    onSubmit={handleSubmit}
+                    onSubmit={handleSubmit(onSubmit)}
                     sx={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(2, 1fr)', // always 2 columns
+                        display: "grid",
+                        gridTemplateColumns: "repeat(2, 1fr)",
                         gap: 2,
                     }}
                 >
                     {/* Product Name */}
                     <TextField
-                        name="productName"
                         label="Product Name"
-                        value={formValues.productName}
-                        onChange={handleChange}
                         fullWidth
-                        required
+                        {...register("productName")}
+                        error={!!errors.productName}
+                        helperText={errors.productName?.message}
                     />
 
                     {/* Product Description */}
                     <TextField
-                        name="description"
                         label="Product Description"
-                        value={formValues.description}
-                        onChange={handleChange}
                         multiline
                         rows={3}
                         fullWidth
+                        {...register("description")}
+                        error={!!errors.description}
+                        helperText={errors.description?.message}
                     />
 
                     {/* Amount */}
-                    <FormControl fullWidth>
+                    <FormControl
+                        fullWidth
+                        error={!!errors.amount}
+                    >
                         <InputLabel htmlFor="amount-input">Amount</InputLabel>
                         <OutlinedInput
                             id="amount-input"
-                            name="amount"
-                            value={formValues.amount}
-                            onChange={handleChange}
                             startAdornment={
-                                <InputAdornment position="start">$</InputAdornment>
+                                <InputAdornment position="start">₹</InputAdornment>
                             }
                             label="Amount"
+                            {...register("amount")}
                         />
+                        {errors.amount && (
+                            <FormHelperText>{errors.amount.message}</FormHelperText>
+                        )}
                     </FormControl>
 
-                    {/* File Upload (max 2 MB) */}
+                    {/* Stock Available */}
+                    <TextField
+                        label="Stock Available"
+                        type="number"
+                        fullWidth
+                        {...register("stockAvailable")}
+                        error={!!errors.stockAvailable}
+                        helperText={errors.stockAvailable?.message}
+                    />
+
+                    {/* File Upload */}
                     <Box>
                         <Button variant="outlined" component="label">
                             Upload File (max 2 MB)
@@ -161,15 +199,28 @@ const AddNewProduct = () => {
                         </Box>
                     </Box>
 
-                    {/* Submit button spanning both columns */}
-                    <Box sx={{ gridColumn: '1 / -1', textAlign: 'right', mt: 1 }}>
-                        <Button type='button' variant="outlined" onClick={() => navigate("/")} sx={{mr: 5}}>Back</Button>
+                    {/* Submit / Back buttons */}
+                    <Box
+                        sx={{
+                            gridColumn: "1 / -1",
+                            textAlign: "right",
+                            mt: 1,
+                        }}
+                    >
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            onClick={() => navigate("/")}
+                            sx={{ mr: 5 }}
+                        >
+                            Back
+                        </Button>
                         <Button
                             type="submit"
                             variant="contained"
                             disabled={addProductMutation.isPending}
                         >
-                            {addProductMutation.isPending ? 'Saving...' : 'Save Product'}
+                            {addProductMutation.isPending ? "Saving..." : "Save Product"}
                         </Button>
                     </Box>
                 </Box>
