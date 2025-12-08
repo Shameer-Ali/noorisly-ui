@@ -2,13 +2,11 @@ import { useEffect, useState } from 'react'
 import { Box, Button, Card, CardActions, CardContent, CardMedia, Grid, Modal, Typography } from '@mui/material';
 import ProductDetail from '../ProductDetail/ProductDetail';
 import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
-import { useDispatch, useSelector } from 'react-redux';
-import { addCartItem } from '../../redux/slices.jsx/CartItemsSlice';
+import { useSelector } from 'react-redux';
 
-const ProductCard = ({ product, onAddToCartClick }) => {
+const ProductCard = ({ product, onAddToCartClick, onRemoveFromCartClick }) => {
     const [showProductDetail, setShowProductDetail] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState(null);
-    const dispatch = useDispatch();
     const cartItem = useSelector(state => state.cartItems.find(item => item.id === product.id));
 
     useEffect(() => {
@@ -21,18 +19,19 @@ const ProductCard = ({ product, onAddToCartClick }) => {
         }
     };
 
-    const handleClose = () => {
-        setShowProductDetail(false);
-        setSelectedProduct(null);
-    };
+    // const handleClose = () => {
+    //     setShowProductDetail(false);
+    //     setSelectedProduct(null);
+    // };
 
     return (
         <>
-            <Modal open={showProductDetail} onClose={() => setSelectedProduct(false)}>
+            {/* onClose={() => setSelectedProduct(false)} */}
+            <Modal open={showProductDetail} >
                 <ProductDetail
                     open={showProductDetail}
                     product={selectedProduct}
-                    onClose={handleClose}
+                // onClose={handleClose}
                 />
             </Modal>
             <Grid
@@ -110,22 +109,37 @@ const ProductCard = ({ product, onAddToCartClick }) => {
                     </CardContent>
 
                     <CardActions sx={{ px: 2, pb: 2 }}>
-                        <Button
-                            color="primary"
-                            aria-label="add to shopping cart"
-                            fullWidth
-                            variant="contained"
-                            size="small"
-                            disabled={!product.stockAvailable || !!cartItem}
-                            onClick={() => {
-                                onAddToCartClick(product);
-                                dispatch(addCartItem({ id: product.id, count: 1 }));
-                            }}
-                            sx={{ fontSize: 12, textTransform: 'none' }}
-                        >
-                            <AddShoppingCartIcon sx={{ fontSize: 16 }} />
-                            Add to Cart
-                        </Button>
+                        {
+                            !cartItem ? <Button
+                                color="primary"
+                                aria-label="add to shopping cart"
+                                fullWidth
+                                variant="contained"
+                                size="small"
+                                disabled={!product.stockAvailable}
+                                onClick={() => {
+                                    onAddToCartClick(product.id, 1);
+                                }}
+                                sx={{ fontSize: 12, textTransform: 'none' }}
+                            >
+                                <AddShoppingCartIcon sx={{ fontSize: 16 }} />
+                                Add to Cart
+                            </Button> : <Button
+                                color="error"
+                                aria-label="remove from shopping cart"
+                                fullWidth
+                                variant="contained"
+                                size="small"
+                                disabled={!product.stockAvailable}
+                                onClick={() => {
+                                    onRemoveFromCartClick(product.id);
+                                }}
+                                sx={{ fontSize: 12, textTransform: 'none' }}
+                            >
+                                <AddShoppingCartIcon sx={{ fontSize: 16 }} />
+                                Remove from Cart
+                            </Button>
+                        }
                     </CardActions>
                 </Card>
             </Grid>

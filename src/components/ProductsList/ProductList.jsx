@@ -10,7 +10,7 @@ import { fetchProducts } from "../../api/index.js";
 import ProductCard from "./ProductCard.jsx";
 import { useDispatch, useSelector } from "react-redux";
 import { useCallback, useEffect, useState } from "react";
-import { addCartItem } from "../../redux/slices.jsx/CartItemsSlice.jsx";
+import { addCartItem, removeCartItem } from "../../redux/slices.jsx/CartItemsSlice.jsx";
 import OrderEstimationDrawer from "./Drawer/OrderEstimationDrawer.jsx";
 import { DRAWER_WIDTH } from "../../constants/constants.js";
 
@@ -21,8 +21,8 @@ export default function ProductList() {
     useEffect(() => {
         if (cartItems?.length > 0 && !openDrawer) {
             setOpenDrawer(true);
-        } 
-        if(!(cartItems?.length > 0)) {
+        }
+        if (!(cartItems?.length > 0)) {
             setOpenDrawer(false);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -44,13 +44,17 @@ export default function ProductList() {
         console.log("cart items", cartItems);
     }, [cartItems]);
 
-    const onAddToCartClick = useCallback((product) => {
-        dispatch(addCartItem({ id: product.id, count: 1 }));
+    const onAddToCartClick = useCallback((productId, count) => {
+        dispatch(addCartItem({ id: productId, count: count }));
     }, [dispatch]);
 
-    const onClose = () => {
-        setOpenDrawer(false);
-    };
+    const onRemoveFromCartClick = useCallback((productId) => {
+        dispatch(removeCartItem(productId));
+    }, [dispatch])
+
+    // const onClose = () => {
+    //     setOpenDrawer(false);
+    // };
 
     if (isLoading) {
         return <Spinner />;
@@ -68,7 +72,7 @@ export default function ProductList() {
                 sx={(theme) => ({
                     flexGrow: 1,
                     py: 4,
-                    pr: openDrawer ? `${DRAWER_WIDTH}px` : 0, // 👈 leave space for drawer
+                    pr: openDrawer ? `${DRAWER_WIDTH}px` : 0,
                     transition: theme.transitions.create(["padding"], {
                         easing: theme.transitions.easing.sharp,
                         duration: theme.transitions.duration.leavingScreen,
@@ -101,6 +105,7 @@ export default function ProductList() {
                             key={product.id}
                             product={product}
                             onAddToCartClick={onAddToCartClick}
+                            onRemoveFromCartClick={onRemoveFromCartClick}
                         />
                     ))}
                 </Grid>
@@ -110,7 +115,9 @@ export default function ProductList() {
             <OrderEstimationDrawer
                 open={openDrawer}
                 products={products}
-                onClose={onClose}
+                onAddToCartClick={onAddToCartClick}
+                onRemoveFromCartClick={onRemoveFromCartClick}
+            // onClose={onClose}
             />
         </Box>
     );

@@ -7,16 +7,14 @@ import {
     Button,
     List,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+// import CloseIcon from "@mui/icons-material/Close";
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { addCartItem, removeCartItem } from "../../../redux/slices.jsx/CartItemsSlice";
+import { useSelector } from "react-redux";
 import PriceDetailsList from "./PriceDetailsList";
 import { DRAWER_WIDTH } from "../../../constants/constants";
 
-const OrderEstimationDrawer = ({ open, onClose, products }) => {
+const OrderEstimationDrawer = ({ open, products, onAddToCartClick, onRemoveFromCartClick }) => {
     const cartItems = useSelector(state => state.cartItems);
-    const dispatch = useDispatch();
     const [totalAmount, setTotalAmount] = useState(0);
     useEffect(() => {
         const totalAmountTemp = cartItems.reduce((total, item) => {
@@ -31,9 +29,9 @@ const OrderEstimationDrawer = ({ open, onClose, products }) => {
         const nextCount = currentCount + (isAdd ? 1 : -1);
         if (nextCount >= 0) {
             if (nextCount > 0) {
-                dispatch(addCartItem({ id, count: nextCount }));
+                onAddToCartClick(id, nextCount);
             } else {
-                dispatch(removeCartItem(id));
+                onRemoveFromCartClick(id);
             }
         }
     };
@@ -43,7 +41,8 @@ const OrderEstimationDrawer = ({ open, onClose, products }) => {
             anchor="right"
             variant="persistent"
             open={open}
-            onClose={onClose}
+            // onClose={onClose}
+            close
             ModalProps={{
                 keepMounted: false,
             }}
@@ -69,9 +68,9 @@ const OrderEstimationDrawer = ({ open, onClose, products }) => {
                     <Typography variant="h6" fontWeight={600}>
                         Order Summary
                     </Typography>
-                    <IconButton size="small" onClick={onClose}>
+                    {/* <IconButton size="small" onClick={onClose}>
                         <CloseIcon />
-                    </IconButton>
+                    </IconButton> */}
                 </Box>
 
                 <Divider />
