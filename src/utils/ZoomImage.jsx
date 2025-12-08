@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Box } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 
 export default function ZoomImage({ src, alt }) {
   const imgRef = useRef(null);
@@ -63,7 +63,9 @@ export default function ZoomImage({ src, alt }) {
           }}
         />
       </Box>
-
+          <Typography variant="caption" color="text.secondary">
+                (Hover over the image to see magnified view)
+              </Typography>
       {showZoom && (
         <Box
           sx={{

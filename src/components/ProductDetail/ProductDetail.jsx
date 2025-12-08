@@ -67,6 +67,13 @@ export default function ProductDetail({ open, product, onClose }) {
               >
                 ({product.stockAvailable})
               </Typography>
+              {!product.stockAvailable && <Typography
+                variant="caption"
+                color="warning"
+                sx={{ ml: 0.5, fontWeight: 500 }}
+              >
+                (out of stock)
+              </Typography>}
             </Box>
           </Grid>
         </Grid>
@@ -75,7 +82,7 @@ export default function ProductDetail({ open, product, onClose }) {
 
         <Box display="flex" justifyContent="flex-end" gap={1}>
           <Button onClick={onClose}>Close</Button>
-          <Button variant="contained">Add to Cart</Button>
+          <Button variant="contained" disabled={!product.stockAvailable}>Add to Cart</Button>
         </Box>
       </Box>
     </Modal>

@@ -1,0 +1,131 @@
+import Drawer from "@mui/material/Drawer";
+import {
+    Box,
+    Typography,
+    IconButton,
+    Divider,
+    Button,
+    List,
+} from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { addCartItem, removeCartItem } from "../../../redux/slices.jsx/CartItemsSlice";
+import PriceDetailsList from "./PriceDetailsList";
+import { DRAWER_WIDTH } from "../../../constants/constants";
+
+const OrderEstimationDrawer = ({ open, onClose, products }) => {
+    const cartItems = useSelector(state => state.cartItems);
+    const dispatch = useDispatch();
+    const [totalAmount, setTotalAmount] = useState(0);
+    useEffect(() => {
+        const totalAmountTemp = cartItems.reduce((total, item) => {
+            const product = products.find(p => p.id === item.id);
+            return product ? total + product.price * item.count : total;
+        }, 0);
+        setTotalAmount(totalAmountTemp);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [cartItems]);
+
+    const updateCartHandler = (isAdd, id, currentCount) => {
+        const nextCount = currentCount + (isAdd ? 1 : -1);
+        if (nextCount >= 0) {
+            if (nextCount > 0) {
+                dispatch(addCartItem({ id, count: nextCount }));
+            } else {
+                dispatch(removeCartItem(id));
+            }
+        }
+    };
+
+    return (
+        <Drawer
+            anchor="right"
+            variant="persistent"
+            open={open}
+            onClose={onClose}
+            ModalProps={{
+                keepMounted: false,
+            }}
+            PaperProps={{
+                sx: { width: `${DRAWER_WIDTH}px` },
+            }}
+        >
+            <Box
+                sx={{
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                }}
+            >
+                <Box
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        p: 2,
+                    }}
+                >
+                    <Typography variant="h6" fontWeight={600}>
+                        Order Summary
+                    </Typography>
+                    <IconButton size="small" onClick={onClose}>
+                        <CloseIcon />
+                    </IconButton>
+                </Box>
+
+                <Divider />
+
+                <Box sx={{ flex: 1, overflowY: "auto", p: 2 }}>
+                    {cartItems?.length === 0 ? (
+                        <Typography variant="body2" color="text.secondary">
+                            Your cart is empty.
+                        </Typography>
+                    ) : (
+                        <List dense>
+                            {cartItems?.map((item) => {
+                                const product = products.find(product => product.id === item.id);
+                                const currentCount = item.count ?? 1;
+                                return <PriceDetailsList key={item.id} currentCount={currentCount} product={product} updateCartHandler={updateCartHandler} setTotalAmount={setTotalAmount} />
+                            })}
+                        </List>
+                    )}
+                </Box>
+                <Divider />
+                {/* Footer: total + order button */}
+                <Box sx={{ p: 2 }}>
+                    <Box
+                        sx={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            mb: 1.5,
+                        }}
+                    >
+                        <Typography variant="subtitle1" fontWeight={600}>
+                            Total
+                        </Typography>
+                        <Typography variant="subtitle1" fontWeight={700}>
+                            ₹{totalAmount.toLocaleString("en-IN")}
+                        </Typography>
+                    </Box>
+
+                    <Button
+                        fullWidth
+                        variant="contained"
+                        size="large"
+                        // disabled={items.length === 0}
+                        sx={{ textTransform: "none", borderRadius: 999 }}
+                        onClick={() => {
+                            // TODO: plug your place-order logic here
+                            // console.log("Place order clicked", items);
+                        }}
+                    >
+                        Place Order
+                    </Button>
+                </Box>
+            </Box>
+        </Drawer>
+    );
+};
+
+export default OrderEstimationDrawer;
