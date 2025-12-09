@@ -6,16 +6,18 @@ import {
     Divider,
     Button,
     List,
+    Tooltip,
 } from "@mui/material";
-// import CloseIcon from "@mui/icons-material/Close";
+import CloseIcon from "@mui/icons-material/Close";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import PriceDetailsList from "./PriceDetailsList";
 import { DRAWER_WIDTH } from "../../../constants/constants";
 
-const OrderEstimationDrawer = ({ open, products, onAddToCartClick, onRemoveFromCartClick }) => {
+const OrderEstimationDrawer = ({ open, onClose, products, onAddToCartClick, onRemoveFromCartClick, placeOrderForSelectedItems }) => {
     const cartItems = useSelector(state => state.cartItems);
     const [totalAmount, setTotalAmount] = useState(0);
+
     useEffect(() => {
         const totalAmountTemp = cartItems.reduce((total, item) => {
             const product = products.find(p => p.id === item.id);
@@ -41,8 +43,7 @@ const OrderEstimationDrawer = ({ open, products, onAddToCartClick, onRemoveFromC
             anchor="right"
             variant="persistent"
             open={open}
-            // onClose={onClose}
-            close
+            onClose={onClose}
             ModalProps={{
                 keepMounted: false,
             }}
@@ -68,9 +69,11 @@ const OrderEstimationDrawer = ({ open, products, onAddToCartClick, onRemoveFromC
                     <Typography variant="h6" fontWeight={600}>
                         Order Summary
                     </Typography>
-                    {/* <IconButton size="small" onClick={onClose}>
-                        <CloseIcon />
-                    </IconButton> */}
+                    <Tooltip title="Clear cart">
+                        <IconButton size="small" onClick={onClose}>
+                            <CloseIcon />
+                        </IconButton>
+                    </Tooltip>
                 </Box>
 
                 <Divider />
@@ -112,11 +115,12 @@ const OrderEstimationDrawer = ({ open, products, onAddToCartClick, onRemoveFromC
                         fullWidth
                         variant="contained"
                         size="large"
+                        color="success"
                         // disabled={items.length === 0}
                         sx={{ textTransform: "none", borderRadius: 999 }}
                         onClick={() => {
-                            // TODO: plug your place-order logic here
-                            // console.log("Place order clicked", items);
+                            console.log("cartItems ::", cartItems)
+                            placeOrderForSelectedItems.mutate(cartItems);
                         }}
                     >
                         Place Order

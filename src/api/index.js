@@ -1,7 +1,7 @@
 import { API_BASE_URL } from "../constants/constants";
 
 export const fetchProducts = async () => {
-  const res = await fetch(API_BASE_URL + "/products");
+  const res = await fetch(API_BASE_URL + "products");
   if (!res.ok) {
     throw new Error("Failed to fetch products");
   }
@@ -10,7 +10,7 @@ export const fetchProducts = async () => {
 };
 
 export const addProductApi = async (formData) => {
-  const res = await fetch(API_BASE_URL + '/products', {
+  const res = await fetch(API_BASE_URL + 'products', {
     method: 'POST',
     body: formData,
   });
@@ -22,3 +22,19 @@ export const addProductApi = async (formData) => {
 
   return res.json();
 };
+
+export const placeOrder = async (data) => {
+  const res = await fetch(API_BASE_URL + "placeorder", {
+    method: "POST",
+    body: JSON.stringify(data),
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  });
+  if (!res.ok) {
+    const errorText = await res.text().catch(() => '');
+    throw new Error(errorText || 'Failed to place order');
+  }
+
+  return res?.json();
+}

@@ -21,11 +21,11 @@ const PriceDetailsList = ({ currentCount, product, updateCartHandler }) => {
                         </Typography>
 
                         <ButtonGroup size="small">
-                            <Button onClick={() => updateCartHandler(false, product.id, currentCount)}>
+                            <Button disabled={currentCount < 1} onClick={() => updateCartHandler(false, product.id, currentCount)}>
                                 -
                             </Button>
                             <Button>{currentCount}</Button>
-                            <Button onClick={() => updateCartHandler(true, product.id, currentCount)}>
+                            <Button disabled={currentCount >= product.stockAvailable} onClick={() => updateCartHandler(true, product.id, currentCount)}>
                                 +
                             </Button>
                         </ButtonGroup>

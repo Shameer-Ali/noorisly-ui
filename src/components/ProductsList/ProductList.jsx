@@ -4,20 +4,22 @@ import {
     Box,
     Alert,
 } from "@mui/material";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Spinner from "../Spinner/Spinner.jsx";
-import { fetchProducts } from "../../api/index.js";
+import { fetchProducts, placeOrder } from "../../api/index.js";
 import ProductCard from "./ProductCard.jsx";
 import { useDispatch, useSelector } from "react-redux";
 import { useCallback, useEffect, useState } from "react";
-import { addCartItem, removeCartItem } from "../../redux/slices.jsx/CartItemsSlice.jsx";
+import { addCartItem, clearCartItems, removeCartItem } from "../../redux/slices.jsx/CartItemsSlice.jsx";
 import OrderEstimationDrawer from "./Drawer/OrderEstimationDrawer.jsx";
 import { DRAWER_WIDTH } from "../../constants/constants.js";
+import SuccessModal from "./SuccessModal.jsx";
 
 export default function ProductList() {
+    const queryClient = useQueryClient();
     const cartItems = useSelector(state => state.cartItems);
     const [openDrawer, setOpenDrawer] = useState(false);
-
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
     useEffect(() => {
         if (cartItems?.length > 0 && !openDrawer) {
             setOpenDrawer(true);
@@ -52,9 +54,30 @@ export default function ProductList() {
         dispatch(removeCartItem(productId));
     }, [dispatch])
 
-    // const onClose = () => {
-    //     setOpenDrawer(false);
-    // };
+    const onClose = () => {
+        dispatch(clearCartItems());
+    };
+
+    useEffect(() => {
+        if (showSuccessModal) {
+            setTimeout(() => {
+                setShowSuccessModal(false);
+            }, 2000)
+        }
+    }, [showSuccessModal]);
+
+    const placeOrderForSelectedItems = useMutation({
+        mutationFn: placeOrder,
+        onSuccess: () => {
+            setShowSuccessModal(true);
+            dispatch(clearCartItems())
+            queryClient.invalidateQueries({ queryKey: ["products"] });
+        },
+        onError: (error) => {
+            console.error(error);
+            alert(error?.message || "Failed to add product");
+        },
+    });
 
     if (isLoading) {
         return <Spinner />;
@@ -63,62 +86,69 @@ export default function ProductList() {
         return <Alert color="error">Something went wrong !!! {error}</Alert>;
     }
 
+    const handleClose = () => {
+        setShowSuccessModal(false);
+    }
+
     return (
-        // 👇 Main layout: flex row = content + drawer
-        <Box sx={{ display: "flex" }}>
-            {/* MAIN CONTENT */}
-            <Box
-                component="main"
-                sx={(theme) => ({
-                    flexGrow: 1,
-                    py: 4,
-                    pr: openDrawer ? `${DRAWER_WIDTH}px` : 0,
-                    transition: theme.transitions.create(["padding"], {
-                        easing: theme.transitions.easing.sharp,
-                        duration: theme.transitions.duration.leavingScreen,
-                    }),
-                })}
-            >
+        <>
+            <SuccessModal open={showSuccessModal} handleClose={handleClose} />
+            <Box sx={{ display: "flex" }}>
+                {/* MAIN CONTENT */}
                 <Box
-                    sx={{
-                        mb: 3,
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        gap: 2,
-                    }}
+                    component="main"
+                    sx={(theme) => ({
+                        flexGrow: 1,
+                        py: 4,
+                        pr: openDrawer ? `${DRAWER_WIDTH}px` : 0,
+                        transition: theme.transitions.create(["padding"], {
+                            easing: theme.transitions.easing.sharp,
+                            duration: theme.transitions.duration.leavingScreen,
+                        }),
+                    })}
                 >
-                    <Box>
-                        <Typography variant="h5" fontWeight={600}>
-                            Products
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                            Browse our latest items
-                        </Typography>
+                    <Box
+                        sx={{
+                            mb: 3,
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            gap: 2,
+                        }}
+                    >
+                        <Box>
+                            <Typography variant="h5" fontWeight={600}>
+                                Products
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                Browse our latest items
+                            </Typography>
+                        </Box>
                     </Box>
+
+                    {/* Product Grid */}
+                    <Grid container spacing={2} alignItems="stretch">
+                        {products.map((product) => (
+                            <ProductCard
+                                key={product.id}
+                                product={product}
+                                onAddToCartClick={onAddToCartClick}
+                                onRemoveFromCartClick={onRemoveFromCartClick}
+                            />
+                        ))}
+                    </Grid>
                 </Box>
 
-                {/* Product Grid */}
-                <Grid container spacing={2} alignItems="stretch">
-                    {products.map((product) => (
-                        <ProductCard
-                            key={product.id}
-                            product={product}
-                            onAddToCartClick={onAddToCartClick}
-                            onRemoveFromCartClick={onRemoveFromCartClick}
-                        />
-                    ))}
-                </Grid>
+                {/* DRAWER ON THE RIGHT */}
+                <OrderEstimationDrawer
+                    open={openDrawer}
+                    products={products}
+                    onAddToCartClick={onAddToCartClick}
+                    onRemoveFromCartClick={onRemoveFromCartClick}
+                    onClose={onClose}
+                    placeOrderForSelectedItems={placeOrderForSelectedItems}
+                />
             </Box>
-
-            {/* DRAWER ON THE RIGHT */}
-            <OrderEstimationDrawer
-                open={openDrawer}
-                products={products}
-                onAddToCartClick={onAddToCartClick}
-                onRemoveFromCartClick={onRemoveFromCartClick}
-            // onClose={onClose}
-            />
-        </Box>
+        </>
     );
 }
