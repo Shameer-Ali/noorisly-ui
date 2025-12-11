@@ -7,10 +7,10 @@ import { useSelector } from 'react-redux';
 const ProductCard = ({ product, onAddToCartClick, onRemoveFromCartClick }) => {
     const [showProductDetail, setShowProductDetail] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState(null);
-    const cartItem = useSelector(state => state.cartItems.find(item => item.id === product.id));
+    const cartItem = useSelector(state => state.cartItems.find(item => item.productId === product.productId));
 
     useEffect(() => {
-        console.log("testing re-render", product.id);
+        console.log("testing re-render", product.productId);
     })
     const onCardClick = (e, product) => {
         if (!e.target.type === "button") {
@@ -36,7 +36,7 @@ const ProductCard = ({ product, onAddToCartClick, onRemoveFromCartClick }) => {
             </Modal>
             <Grid
                 item
-                key={product.id}
+                key={product.productId}
                 xs={12}
                 sm={6}
                 md={4}
@@ -118,7 +118,7 @@ const ProductCard = ({ product, onAddToCartClick, onRemoveFromCartClick }) => {
                                 size="small"
                                 disabled={!product.stockAvailable}
                                 onClick={() => {
-                                    onAddToCartClick(product.id, 1);
+                                    onAddToCartClick(product.productId, 1);
                                 }}
                                 sx={{ fontSize: 12, textTransform: 'none' }}
                             >
@@ -132,7 +132,7 @@ const ProductCard = ({ product, onAddToCartClick, onRemoveFromCartClick }) => {
                                 size="small"
                                 disabled={!product.stockAvailable}
                                 onClick={() => {
-                                    onRemoveFromCartClick(product.id);
+                                    onRemoveFromCartClick(product.productId);
                                 }}
                                 sx={{ fontSize: 12, textTransform: 'none' }}
                             >

@@ -20,20 +20,20 @@ const OrderEstimationDrawer = ({ open, onClose, products, onAddToCartClick, onRe
 
     useEffect(() => {
         const totalAmountTemp = cartItems.reduce((total, item) => {
-            const product = products.find(p => p.id === item.id);
+            const product = products.find(p => p.productId === item.productId);
             return product ? total + product.price * item.count : total;
         }, 0);
         setTotalAmount(totalAmountTemp);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [cartItems]);
 
-    const updateCartHandler = (isAdd, id, currentCount) => {
+    const updateCartHandler = (isAdd, productId, currentCount) => {
         const nextCount = currentCount + (isAdd ? 1 : -1);
         if (nextCount >= 0) {
             if (nextCount > 0) {
-                onAddToCartClick(id, nextCount);
+                onAddToCartClick(productId, nextCount);
             } else {
-                onRemoveFromCartClick(id);
+                onRemoveFromCartClick(productId);
             }
         }
     };
@@ -85,10 +85,10 @@ const OrderEstimationDrawer = ({ open, onClose, products, onAddToCartClick, onRe
                         </Typography>
                     ) : (
                         <List dense>
-                            {cartItems?.map((item) => {
-                                const product = products.find(product => product.id === item.id);
+                            {cartItems?.map((item, index) => {
+                                const product = products.find(product => product.productId === item.productId);
                                 const currentCount = item.count ?? 1;
-                                return <PriceDetailsList key={item.id} currentCount={currentCount} product={product} updateCartHandler={updateCartHandler} setTotalAmount={setTotalAmount} />
+                                return <PriceDetailsList key={item.productId + index} currentCount={currentCount} product={product} updateCartHandler={updateCartHandler} setTotalAmount={setTotalAmount} />
                             })}
                         </List>
                     )}

@@ -47,7 +47,7 @@ export default function ProductList() {
     }, [cartItems]);
 
     const onAddToCartClick = useCallback((productId, count) => {
-        dispatch(addCartItem({ id: productId, count: count }));
+        dispatch(addCartItem({ productId: productId, count: count }));
     }, [dispatch]);
 
     const onRemoveFromCartClick = useCallback((productId) => {
@@ -130,7 +130,7 @@ export default function ProductList() {
                     <Grid container spacing={2} alignItems="stretch">
                         {products.map((product) => (
                             <ProductCard
-                                key={product.id}
+                                key={product.productId}
                                 product={product}
                                 onAddToCartClick={onAddToCartClick}
                                 onRemoveFromCartClick={onRemoveFromCartClick}

@@ -10,7 +10,7 @@ const cartItemsSlice = createSlice({
     reducers: {
         addCartItem: (state, action) => {
             const existingItem = state.cartItems.find(
-                item => item.id === action.payload.id
+                item => item.productId === action.payload.productId
             );
 
             if (existingItem) {
@@ -20,7 +20,7 @@ const cartItemsSlice = createSlice({
             }
         },
         removeCartItem: (state, action) => {
-            state.cartItems = state.cartItems.filter(item => item.id !== action.payload);
+            state.cartItems = state.cartItems.filter(item => item.productId !== action.payload);
         },
         clearCartItems: (state) => {
             state.cartItems = []

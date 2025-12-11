@@ -3,7 +3,7 @@ import { Box, Button, ButtonGroup, ListItem, ListItemText, Typography } from '@m
 const PriceDetailsList = ({ currentCount, product, updateCartHandler }) => {
     return (
         <ListItem
-            key={product.id}
+            key={product.productId}
             sx={{ px: 0, py: 0.75, alignItems: "flex-start" }}
         >
             <ListItemText
@@ -21,11 +21,11 @@ const PriceDetailsList = ({ currentCount, product, updateCartHandler }) => {
                         </Typography>
 
                         <ButtonGroup size="small">
-                            <Button disabled={currentCount < 1} onClick={() => updateCartHandler(false, product.id, currentCount)}>
+                            <Button disabled={currentCount < 1} onClick={() => updateCartHandler(false, product.productId, currentCount)}>
                                 -
                             </Button>
                             <Button>{currentCount}</Button>
-                            <Button disabled={currentCount >= product.stockAvailable} onClick={() => updateCartHandler(true, product.id, currentCount)}>
+                            <Button disabled={currentCount >= product.stockAvailable} onClick={() => updateCartHandler(true, product.productId, currentCount)}>
                                 +
                             </Button>
                         </ButtonGroup>

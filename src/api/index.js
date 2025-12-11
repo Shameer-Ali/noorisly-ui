@@ -24,9 +24,15 @@ export const addProductApi = async (formData) => {
 };
 
 export const placeOrder = async (data) => {
+  const payload = {
+    "customerName": "sadhiya",
+    "customerEmail": "sadhiya@gmail.com",
+    "phoneNumber": "7896567545",
+    "orderItems": data
+  }
   const res = await fetch(API_BASE_URL + "placeorder", {
     method: "POST",
-    body: JSON.stringify(data),
+    body: JSON.stringify(payload),
     headers: {
       'Content-Type': 'application/json'
     }
