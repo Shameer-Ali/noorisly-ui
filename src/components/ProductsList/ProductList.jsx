@@ -20,6 +20,7 @@ export default function ProductList() {
     const cartItems = useSelector(state => state.cartItems);
     const [openDrawer, setOpenDrawer] = useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [orderNumber, setOrderNumber] = useState('');
     useEffect(() => {
         if (cartItems?.length > 0 && !openDrawer) {
             setOpenDrawer(true);
@@ -61,6 +62,7 @@ export default function ProductList() {
     useEffect(() => {
         if (showSuccessModal) {
             setTimeout(() => {
+                setOrderNumber('');
                 setShowSuccessModal(false);
             }, 2000)
         }
@@ -68,7 +70,8 @@ export default function ProductList() {
 
     const placeOrderForSelectedItems = useMutation({
         mutationFn: placeOrder,
-        onSuccess: () => {
+        onSuccess: (response) => {
+            setOrderNumber(response?.orderNumber);
             setShowSuccessModal(true);
             dispatch(clearCartItems())
             queryClient.invalidateQueries({ queryKey: ["products"] });
@@ -87,12 +90,13 @@ export default function ProductList() {
     }
 
     const handleClose = () => {
+        setOrderNumber('')
         setShowSuccessModal(false);
     }
 
     return (
         <>
-            <SuccessModal open={showSuccessModal} handleClose={handleClose} />
+            <SuccessModal open={showSuccessModal} handleClose={handleClose} orderNumber={orderNumber} />
             <Box sx={{ display: "flex" }}>
                 {/* MAIN CONTENT */}
                 <Box

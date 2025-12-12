@@ -9,6 +9,16 @@ export const fetchProducts = async () => {
   return res.json();
 };
 
+
+export const fetchOrderDetailByOrderNumber = async (orderNumber) => {
+  const res = await fetch(API_BASE_URL + `order-details?orderNumber=${orderNumber}`);
+  if (!res.ok) {
+    throw new Error("Failed to fetch order");
+  }
+
+  return res.json();
+};
+
 export const addProductApi = async (formData) => {
   const res = await fetch(API_BASE_URL + 'products', {
     method: 'POST',
