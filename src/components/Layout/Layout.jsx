@@ -29,7 +29,9 @@ const Layout = ({ children }) => {
             <Box
                 sx={{
                     py: 3,
-                    px: 5
+                    px: 5,
+                    backgroundColor: "#ffecef",
+                    minHeight: "calc(100vh - 100px)"
                 }}
             >
                 {children}

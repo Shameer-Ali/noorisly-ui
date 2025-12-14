@@ -19,6 +19,22 @@ export const fetchOrderDetailByOrderNumber = async (orderNumber) => {
   return res.json();
 };
 
+export const fetchProductsByIds = async (orderIds) => {
+  const res = await fetch(API_BASE_URL + `productsByIds`,
+    {
+      method: 'POST',
+      body: JSON.stringify(Array.isArray(orderIds) ? orderIds : [orderIds]),
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    }
+  );
+  if (!res.ok) {
+    throw new Error("Failed fetch products by Ids");
+  }
+  return res.json();
+}
+
 export const addProductApi = async (formData) => {
   const res = await fetch(API_BASE_URL + 'products', {
     method: 'POST',

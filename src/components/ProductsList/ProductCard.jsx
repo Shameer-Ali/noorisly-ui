@@ -116,7 +116,7 @@ const ProductCard = ({ product, onAddToCartClick, onRemoveFromCartClick }) => {
                                 fullWidth
                                 variant="contained"
                                 size="small"
-                                disabled={!product.stockAvailable}
+                                disabled={product.stockAvailable<1}
                                 onClick={() => {
                                     onAddToCartClick(product.productId, 1);
                                 }}
