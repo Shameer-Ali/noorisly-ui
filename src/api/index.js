@@ -1,7 +1,16 @@
 import { API_BASE_URL } from "../constants/constants";
 
 export const fetchProducts = async () => {
-  const res = await fetch(API_BASE_URL + "products");
+  const res = await fetch(API_BASE_URL + "products",
+    {
+      method: 'GET',
+      // headers: {
+      //   'Authorization': 'Basic ' + btoa(`${"tester"}:${"injimarappa"}`),
+      //   'Content-Type': 'application/json'
+      // },
+      credentials: "include"
+    }
+  );
   if (!res.ok) {
     throw new Error("Failed to fetch products");
   }
@@ -11,7 +20,16 @@ export const fetchProducts = async () => {
 
 
 export const fetchOrderDetailByOrderNumber = async (orderNumber) => {
-  const res = await fetch(API_BASE_URL + `order-details?orderNumber=${orderNumber}`);
+  const res = await fetch(API_BASE_URL + `order-details?orderNumber=${orderNumber}`,
+    {
+      method: 'GET',
+      // headers: {
+      //   'Authorization': 'Basic ' + btoa(`${"tester"}:${"injimarappa"}`),
+      //   'Content-Type': 'application/json'
+      // },
+      credentials: "include"
+    }
+  );
   if (!res.ok) {
     throw new Error("Failed to fetch order");
   }
@@ -24,9 +42,11 @@ export const fetchProductsByIds = async (orderIds) => {
     {
       method: 'POST',
       body: JSON.stringify(Array.isArray(orderIds) ? orderIds : [orderIds]),
-      headers: {
-        'Content-Type': 'application/json'
-      }
+      // headers: {
+      //   'Authorization': 'Basic ' + btoa(`${"tester"}:${"injimarappa"}`),
+      //   'Content-Type': 'application/json'
+      // },
+      credentials: "include"
     }
   );
   if (!res.ok) {
@@ -39,6 +59,11 @@ export const addProductApi = async (formData) => {
   const res = await fetch(API_BASE_URL + 'products', {
     method: 'POST',
     body: formData,
+    // headers: {
+    //   'Authorization': 'Basic ' + btoa(`${"tester"}:${"injimarappa"}`),
+    //   'Content-Type': 'application/json'
+    // },
+    credentials: "include"
   });
 
   if (!res.ok) {
@@ -59,9 +84,11 @@ export const placeOrder = async (data) => {
   const res = await fetch(API_BASE_URL + "placeorder", {
     method: "POST",
     body: JSON.stringify(payload),
-    headers: {
-      'Content-Type': 'application/json'
-    }
+    // headers: {
+    //   'Authorization': 'Basic ' + btoa(`${"tester"}:${"injimarappa"}`),
+    //   'Content-Type': 'application/json'
+    // },
+    credentials: "include"
   });
   if (!res.ok) {
     const errorText = await res.text().catch(() => '');
