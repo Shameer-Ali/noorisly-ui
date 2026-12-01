@@ -1,14 +1,14 @@
-import { API_BASE_URL } from "../constants/constants";
+import { PRODUCT_API_BASE_URL, ORDER_API_BASE_URL } from "../constants/constants";
 
 export const fetchProducts = async () => {
-  const res = await fetch(API_BASE_URL + "products",
+  const res = await fetch(PRODUCT_API_BASE_URL + "products",
     {
       method: 'GET',
       // headers: {
       //   'Authorization': 'Basic ' + btoa(`${"tester"}:${"injimarappa"}`),
       //   'Content-Type': 'application/json'
       // },
-      credentials: "include"
+      // credentials: "include"`
     }
   );
   if (!res.ok) {
@@ -20,14 +20,14 @@ export const fetchProducts = async () => {
 
 
 export const fetchOrderDetailByOrderNumber = async (orderNumber) => {
-  const res = await fetch(API_BASE_URL + `order-details?orderNumber=${orderNumber}`,
+  const res = await fetch(ORDER_API_BASE_URL + `order-details?orderNumber=${orderNumber}`,
     {
       method: 'GET',
       // headers: {
       //   'Authorization': 'Basic ' + btoa(`${"tester"}:${"injimarappa"}`),
       //   'Content-Type': 'application/json'
       // },
-      credentials: "include"
+      // credentials: "include"
     }
   );
   if (!res.ok) {
@@ -38,15 +38,15 @@ export const fetchOrderDetailByOrderNumber = async (orderNumber) => {
 };
 
 export const fetchProductsByIds = async (orderIds) => {
-  const res = await fetch(API_BASE_URL + `productsByIds`,
+  const res = await fetch(PRODUCT_API_BASE_URL + `productsByIds`,
     {
       method: 'POST',
       body: JSON.stringify(Array.isArray(orderIds) ? orderIds : [orderIds]),
-      // headers: {
-      //   'Authorization': 'Basic ' + btoa(`${"tester"}:${"injimarappa"}`),
-      //   'Content-Type': 'application/json'
-      // },
-      credentials: "include"
+      headers: {
+        // 'Authorization': 'Basic ' + btoa(`${"tester"}:${"injimarappa"}`),
+        'Content-Type': 'application/json'
+      },
+      // credentials: "include"
     }
   );
   if (!res.ok) {
@@ -56,14 +56,14 @@ export const fetchProductsByIds = async (orderIds) => {
 }
 
 export const addProductApi = async (formData) => {
-  const res = await fetch(API_BASE_URL + 'products', {
+  const res = await fetch(PRODUCT_API_BASE_URL + 'products', {
     method: 'POST',
     body: formData,
     // headers: {
     //   'Authorization': 'Basic ' + btoa(`${"tester"}:${"injimarappa"}`),
     //   'Content-Type': 'application/json'
     // },
-    credentials: "include"
+    // credentials: "include"
   });
 
   if (!res.ok) {
@@ -81,14 +81,14 @@ export const placeOrder = async (data) => {
     "phoneNumber": "7896567545",
     "orderItems": data
   }
-  const res = await fetch(API_BASE_URL + "placeorder", {
+  const res = await fetch(ORDER_API_BASE_URL + "placeorder", {
     method: "POST",
     body: JSON.stringify(payload),
-    // headers: {
-    //   'Authorization': 'Basic ' + btoa(`${"tester"}:${"injimarappa"}`),
-    //   'Content-Type': 'application/json'
-    // },
-    credentials: "include"
+    headers: {
+      // 'Authorization': 'Basic ' + btoa(`${"tester"}:${"injimarappa"}`),
+      'Content-Type': 'application/json'
+    },
+    // credentials: "include"
   });
   if (!res.ok) {
     const errorText = await res.text().catch(() => '');
